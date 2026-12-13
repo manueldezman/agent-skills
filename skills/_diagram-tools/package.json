@@ -1,0 +1,12 @@
+{
+  "name": "diagram-tools",
+  "private": true,
+  "description": "Diagram engine and validator for the process and architecture diagram skills.",
+  "scripts": {
+    "validate": "node validate-excalidraw.cjs"
+  },
+  "dependencies": {
+    "roughjs": "^4.6.6",
+    "sharp": "^0.33.5"
+  }
+}
