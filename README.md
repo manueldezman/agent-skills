@@ -1,6 +1,6 @@
 # Agent skills
 
-Skills for technical writing, documentation, and diagrams. A skill is a folder with a `SKILL.md` file. The agent reads the name and description in the frontmatter and loads the skill when a task matches.
+Twelve skills for technical writing, documentation, and diagrams. A skill is a folder with a `SKILL.md` file. The agent reads the name and the description in the frontmatter and loads the skill when a task matches.
 
 ## Skills
 
@@ -28,46 +28,33 @@ Diagrams and visuals.
 
 `_diagram-tools` is not a skill. It holds the engine and the validator that the two diagram skills call.
 
-## Install in Claude Code
+## Use in a cloud agent
 
-Add this repository as a plugin marketplace and install the bundle.
-
-```bash
-claude plugin marketplace add manueldezman/agent-skills
-claude plugin install agent-skills@agent-skills
-```
-
-Any cloud agent that supports Claude Code plugin marketplaces can add the same repository. The marketplace reads the whole repository through `./.claude-plugin/marketplace.json`.
-
-## Install in opencode and other agents
-
-opencode and other harnesses read skills from `~/.agents/skills`. Clone the repository and link each skill.
+Clone the repository inside the workspace. The root `AGENTS.md` tells the agent that the skills are in `skills/`, so an agent with repository access can read a `SKILL.md` file when a task matches, with no other setup.
 
 ```bash
-git clone https://github.com/manueldezman/agent-skills.git ~/.agents/agent-skills
-ln -s ~/.agents/agent-skills/skills/* ~/.agents/skills/
+git clone https://github.com/manueldezman/agent-skills.git
 ```
 
-On a fresh machine, run `mkdir -p ~/.agents/skills` before the link command. The repository also has `install.sh` for the same job.
+An agent that only reads instruction files can still use a skill. Point it at the `SKILL.md` file as instructions.
+
+## Install into a skills directory
+
+An agent that scans a skills directory needs each skill in the folder it reads. Clone the repository once and link the folders.
 
 ```bash
-./install.sh ~/.agents/skills
+git clone https://github.com/manueldezman/agent-skills.git ~/agent-skills
+~/agent-skills/install.sh ~/.agents/skills
 ```
+
+Replace the target with the directory that your agent reads. `~/.agents/skills` is the default because opencode reads it. A project can also use `.agents/skills/` inside the repository root. The link makes the clone the source of truth, so a `git pull` updates every skill.
 
 ## Install one skill
 
-Copy one folder into the skills directory that your agent reads. Common locations are `~/.agents/skills/` for opencode, `~/.claude/skills/` for Claude Code, and `.agents/skills/` in a project.
+Copy one folder into the directory that your agent reads.
 
 ```bash
 cp -r skills/deslop-reviewer ~/.agents/skills/
-```
-
-## Use skills in a cloud agent
-
-A cloud agent with repository access can read the skills directly from `skills/`. Add a line to the project `AGENTS.md` that names the clone path.
-
-```
-Read the skills in the agent-skills checkout when the task matches a skill description.
 ```
 
 ## Diagram engine
@@ -75,7 +62,7 @@ Read the skills in the agent-skills checkout when the task matches a skill descr
 The two diagram skills write a spec file and call `skills/_diagram-tools/diagram-engine.cjs`. The engine needs `roughjs` and `sharp`. Install them once in the clone.
 
 ```bash
-cd ~/.agents/agent-skills/skills/_diagram-tools
+cd ~/agent-skills/skills/_diagram-tools
 npm install
 ```
 
