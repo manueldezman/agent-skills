@@ -2,10 +2,11 @@
 name: dialogos-design
 description: >
   Binding design rules for Dialogos app screens and UI frames, including copy
-  discipline, light/dark parity, navigation, type, actions, and approval gates.
-  Use whenever designing, editing, reviewing, or writing specs or handoff for
-  Dialogos frames (Doop canvas or HTML), or when the user asks for a Dialogos
-  screen, redesign, or design fix.
+  discipline, light/dark parity, navigation, type, actions, Doop MCP workflow,
+  export format, and approval gates. Use whenever designing, editing, reviewing,
+  exporting, publishing, or writing specs or handoff for Dialogos frames (Doop
+  canvas or HTML), or when the user asks for a Dialogos screen, redesign, or
+  design fix.
 ---
 
 # Dialogos Design
@@ -54,3 +55,25 @@ and default design habits.
 - Player is the audiobook shell plus waveform, chapter selector, speed, play,
   and Save passage as a bookmark icon.
 - Fonts are self-hosted woff2 with `@font-face`; no Google Fonts `<link>`.
+
+## Tools, export, and references
+
+- Canvas: Doop `Tui4bwIhIG` (`https://doop.design/c/Tui4bwIhIG`). Use the Doop
+  MCP tools (`get_guide` first, then `get_canvas`, `get_frame`, `set_frame_html`,
+  `inspect_frame`, `get_frame_screenshot`, `export_frame`, `upload_font`).
+  Every frame must end at `problemCount: 0`.
+- `references/doop-mcp.md` — Doop MCP call reference, working loop, retry and
+  overlap gotchas, canvas frame inventory.
+- `references/export-format.md` — export and handoff folder formats, token
+  table, rebuild/verification steps, GitHub publish flow.
+- `references/learnings.md` — self-hosted font setup, Doop font-library
+  constraints, typography/surface details, removed copy lines.
+- `scripts/export_canvas.py` — rebuilds the clean export from the live canvas
+  (2× PNGs, 3 PDFs, tokens, README, zip, handoff tokens/refs) and verifies it:
+
+  ```bash
+  python3 skills/dialogos-design/scripts/export_canvas.py
+  ```
+
+- Export is gated on approval: rebuild only when the user asks, then do one
+  clean rebuild and push to `manueldezman/Dialogos` (`design/`).
