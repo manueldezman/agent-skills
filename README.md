@@ -1,6 +1,6 @@
 # Agent skills
 
-Twelve skills for technical writing, documentation, and diagrams. A skill is a folder with a `SKILL.md` file. The agent reads the name and the description in the frontmatter and loads the skill when a task matches.
+Thirteen skills for technical writing, documentation, diagrams, and UI design. A skill is a folder with a `SKILL.md` file. The agent reads the name and the description in the frontmatter and loads the skill when a task matches.
 
 ## Skills
 
@@ -16,6 +16,12 @@ Writing and documentation.
 | `ia-auditor` | Audit a table of contents or sitemap |
 | `simple-english` | Write plain English with the rules of ASD-STE100 |
 | `style-guide-enforcer` | Apply style rules to a draft |
+
+Design.
+
+| Skill | Use it for |
+|---|---|
+| `dialogos-design` | Design or edit Dialogos screens and frames under the user's binding rules |
 
 Diagrams and visuals.
 

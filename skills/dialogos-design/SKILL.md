@@ -1,0 +1,56 @@
+---
+name: dialogos-design
+description: >
+  Binding design rules for Dialogos app screens and UI frames, including copy
+  discipline, light/dark parity, navigation, type, actions, and approval gates.
+  Use whenever designing, editing, reviewing, or writing specs or handoff for
+  Dialogos frames (Doop canvas or HTML), or when the user asks for a Dialogos
+  screen, redesign, or design fix.
+---
+
+# Dialogos Design
+
+Rules established with the user for Dialogos frames. They override convenience
+and default design habits.
+
+## Copy
+
+- **Never add explanatory, reassurance, privacy, disclaimer, or helper lines to
+  a frame unless explicitly asked.** Frames carry only the copy the user asked
+  for or that is essential to the task.
+- Known lines to omit: "Stored on this phone only…", "Saved with a link back
+  to…", "Chapter headings drive navigation…", "The file stays on this phone…",
+  "Paragraph text goes only to your laptop server…", "Finished steps stay saved.
+  Pause any time and resume."
+
+## Working rules
+
+- Ask a clarifying question before changing direction. Never assume intent.
+- Change only what was asked. Never edit other frames as a side effect.
+- Export only after every fix is approved. Then do one clean rebuild; never
+  leave an export half-refreshed.
+
+## Layout and type
+
+- Product frames: 390 × 844. They must not scroll.
+- Light and dark are one design: same layout and type; only the tokens swap.
+- Navigation: Library · Reader · Player · Notes. Icons with a small text label
+  underneath (not text-only tabs). Settings is not in the tab bar; it opens from
+  the Library top bar.
+- No uppercase button style. Sentence case for all buttons. Only tiny metadata
+  labels may be uppercase.
+- One action size everywhere (Selection, Explain, Ask): same height, label size
+  and icon size.
+- Explain = Ask + Copy only. No Simpler/Deeper.
+- Only one Ask affordance: the movable mic orb on Reader and Player. No
+  duplicate Ask buttons.
+- Notes are the book, not a separate tab: named containers of up to about ten
+  quotes from different books. The Notes list shows names only.
+- Reader is one surface for every text format (PDF, EPUB, HTML, TXT): the same
+  shell, with Contents and Listen.
+- Selection and Ask page backgrounds match the Reader page.
+- Transcript shares the Player's background and type; every line is the same
+  size and weight; the only difference is the inline mark highlight.
+- Player is the audiobook shell plus waveform, chapter selector, speed, play,
+  and Save passage as a bookmark icon.
+- Fonts are self-hosted woff2 with `@font-face`; no Google Fonts `<link>`.
