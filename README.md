@@ -1,6 +1,6 @@
 # Agent skills
 
-Thirteen skills for technical writing, documentation, diagrams, and UI design. A skill is a folder with a `SKILL.md` file. The agent reads the name and the description in the frontmatter and loads the skill when a task matches.
+Fourteen skills for technical writing, documentation, diagrams, and UI design. A skill is a folder with a `SKILL.md` file. The agent reads the name and the description in the frontmatter and loads the skill when a task matches.
 
 ## Skills
 
@@ -31,6 +31,12 @@ Diagrams and visuals.
 | `process-diagram` | Draw an Excalidraw style process flow |
 | `preview` | Turn an article into a storyboard preview |
 | `stick-scene` | Build animated stick figure canvas widgets |
+
+Interface and interaction.
+
+| Skill | Use it for |
+|---|---|
+| `apple-design` | Build fluid, gesture-driven interfaces with Apple design principles |
 
 `_diagram-tools` is not a skill. It holds the engine and the validator that the two diagram skills call.
 
