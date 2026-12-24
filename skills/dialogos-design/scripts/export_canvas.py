@@ -305,8 +305,11 @@ def readme_text(order, themes, canvas_id):
         "- Light and dark are the same layout and type; only the tokens swap.",
         "- There is one Reader for PDF, EPUB, HTML and TXT, with Contents and Listen keys.",
         "- Notes are named containers of quotes from different books; the list shows names only.",
-        "- Player is the audiobook shell: lyrics, waveform, chapter selector, speed, play, and a",
-        "  bookmark icon. The movable mic orb is the only Ask affordance on Reader and Player.",
+        "- The Player tab opens on the audio-ready list (06): only books with audio available,",
+        "  hairline rows with the same-size Listen / Continue action.",
+        "- Player playback (12) is the audiobook shell: lyrics, waveform, chapter selector, speed,",
+        "  play, and a bookmark icon. The movable mic orb is the only Ask affordance on Reader",
+        "  and Player.",
         "- Transcript uses the Player background and Inter type. Every line is 22px/600; the",
         "  only difference is an inline highlight on the current line.",
         "- Fonts are self-hosted woff2: Inter (UI, lyrics) and Newsreader (book page).",
@@ -482,7 +485,7 @@ def build(args):
     if failures:
         print("FAILED:", "; ".join(failures), file=sys.stderr)
         raise SystemExit(1)
-    print("OK: 14 light + 14 dark PNGs (780x1688), 3 PDFs, tokens, README, zip")
+    print(f"OK: {len(order)} light + {len(order)} dark PNGs (780x1688), 3 PDFs, tokens, README, zip")
 
 
 def main():
@@ -490,7 +493,7 @@ def main():
     ap.add_argument("--canvas", default="Tui4bwIhIG")
     ap.add_argument("--repo", default="/root/projects/dialogos")
     ap.add_argument("--out", default=None, help="export dir (default: <repo>/design/export)")
-    ap.add_argument("--expect-screens", type=int, default=14)
+    ap.add_argument("--expect-screens", type=int, default=15)
     ap.add_argument("--no-clean", action="store_true", help="do not delete existing PNGs first")
     ap.add_argument("--no-handoff", action="store_true", help="do not sync handoff tokens/refs")
     ap.add_argument("--verify", action="store_true", help="accepted for convenience; verification always runs")

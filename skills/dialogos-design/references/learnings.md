@@ -99,4 +99,4 @@ side effect. When the user says a change was not asked for, revert it exactly.
   (`page: #F2EDFA`) were stale; `scripts/export_canvas.py` now refreshes them
   from the live canvas.
 - `export_frame` PDF pages are 390×844 frame-sized (293.04×633.12 pt), vector and
-  text-selectable; combined PDF is all 14 light then all 14 dark.
+  text-selectable; combined PDF is all 15 light then all 15 dark.

@@ -9,14 +9,14 @@ design/
   fonts/                       self-hosted woff2 + fonts.css (SIL OFL)
   export/                      the clean export (this doc)
     README.md                  screen table + frame links + notes
-    light/NN-slug.png          14 PNGs, 780×1688 (2× of 390×844)
-    dark/NN-slug.png           14 PNGs, 780×1688
-    dialogos-light-mode.pdf    14 pages, vector, text selectable
-    dialogos-dark-mode.pdf     14 pages
-    dialogos-light-and-dark.pdf 28 pages (all light then all dark)
+    light/NN-slug.png          15 PNGs, 780×1688 (2× of 390×844)
+    dark/NN-slug.png           15 PNGs, 780×1688
+    dialogos-light-mode.pdf    15 pages, vector, text selectable
+    dialogos-dark-mode.pdf     15 pages
+    dialogos-light-and-dark.pdf 30 pages (all light then all dark)
     tokens.css                 :root light + [data-theme="dark"] dark
     tokens.json                {"light": {...}, "dark": {...}} without `--`
-    dialogos-ui-export.zip     README + PDFs + tokens + 28 PNGs (34 entries)
+    dialogos-ui-export.zip     README + PDFs + tokens + 30 PNGs (36 entries)
   handoff/                     agent-facing design contract (samples only)
     README.md, manifest.json, tokens.json
     components/VoiceOrb.md
@@ -29,12 +29,14 @@ design/
 Order is numeric by the number in the frame name (`Light mode · NN Title`):
 
 `01-library`, `02-reader`, `03-selection`, `04-explain`, `05-ask`,
-`07-preparation`, `08-settings`, `09-import`, `11-contents`, `12-player`,
-`13-notes`, `14-note-detail`, `15-save-note`, `16-transcript`.
+`06-player-selection`, `07-preparation`, `08-settings`, `09-import`,
+`11-contents`, `12-player`, `13-notes`, `14-note-detail`, `15-save-note`,
+`16-transcript`.
 
-Slug rule: lowercase title, runs of non-alphanumerics → `-`. Numbers 06 and 10
-are intentional holes. The old export's `12-audiobook.png` is now `12-player.png`;
-`16-transcript` was added to both themes (dark was missing before).
+Slug rule: lowercase title, runs of non-alphanumerics → `-`. Number 10 is the
+only remaining hole. The old export's `12-audiobook.png` is now `12-player.png`;
+`16-transcript` was added to both themes (dark was missing before), and
+`06-player-selection` replaced the old deleted `06-player.png` in both themes.
 
 ## How to rebuild the export
 
@@ -56,7 +58,7 @@ What it does:
    checks each PNG signature and size is `780×1688`.
 4. `export_frame({frame_id: first, format:"pdf", frame_ids: rest})` → saves the
    embedded base64 `resource.blob` for the 3 PDFs; checks metadata page counts
-   (14 / 14 / 28).
+   (15 / 15 / 30).
 5. Reads the live frame HTML with `get_frame`: first `:root{…}` of a light frame
    → light tokens; last `:root{…}` of a dark frame → dark tokens. Writes
    `tokens.css`, `tokens.json` and the handoff `tokens.json`.
@@ -66,7 +68,7 @@ What it does:
    `02-reader`): copies `light.png`/`dark.png` from the fresh export and rewrites
    `screen.html` from the live frame HTML (which includes the injected
    `@font-face` rules).
-9. Verifies: 14 PNGs per theme, none empty, all `780×1688`; 3 PDFs exist.
+9. Verifies: 15 PNGs per theme, none empty, all `780×1688`; 3 PDFs exist.
 
 ## Token palette (current)
 
@@ -116,7 +118,7 @@ import os, struct
 base = "/root/projects/dialogos/design/export"
 for theme in ("light", "dark"):
     files = sorted(f for f in os.listdir(f"{base}/{theme}") if f.endswith(".png"))
-    assert len(files) == 14, (theme, len(files))
+    assert len(files) == 15, (theme, len(files))
     for f in files:
         with open(f"{base}/{theme}/{f}", "rb") as fh:
             sig = fh.read(24)
@@ -129,12 +131,12 @@ EOF
 PYTHONPATH=/tmp/opencode/pylibs python3 - <<'EOF'
 import pypdf, zipfile
 base = "/root/projects/dialogos/design/export"
-for f, n in [("dialogos-light-mode.pdf", 14), ("dialogos-dark-mode.pdf", 14), ("dialogos-light-and-dark.pdf", 28)]:
+for f, n in [("dialogos-light-mode.pdf", 15), ("dialogos-dark-mode.pdf", 15), ("dialogos-light-and-dark.pdf", 30)]:
     reader = pypdf.PdfReader(f"{base}/{f}")
     assert len(reader.pages) == n, (f, len(reader.pages))
     assert reader.pages[0].extract_text().strip(), f
 z = zipfile.ZipFile(f"{base}/dialogos-ui-export.zip")
-assert len(z.namelist()) == 34, len(z.namelist())
+assert len(z.namelist()) == 36, len(z.namelist())
 print("PDFs + zip OK")
 EOF
 ```

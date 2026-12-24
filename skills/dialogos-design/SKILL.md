@@ -41,7 +41,8 @@ and default design habits.
 - No uppercase button style. Sentence case for all buttons. Only tiny metadata
   labels may be uppercase.
 - One action size everywhere (Selection, Explain, Ask): same height, label size
-  and icon size.
+  and icon size. On Player selection (06), Listen and Continue have identical
+  fixed size.
 - Explain = Ask + Copy only. No Simpler/Deeper.
 - Only one Ask affordance: the movable mic orb on Reader and Player. No
   duplicate Ask buttons.
@@ -49,11 +50,15 @@ and default design habits.
   quotes from different books. The Notes list shows names only.
 - Reader is one surface for every text format (PDF, EPUB, HTML, TXT): the same
   shell, with Contents and Listen.
+- The Player tab lists only books with audio available (prepared narration or
+  original audio); the Reader lists books that can be read.
+- Player selection (06) is the Player tab root: hairline ledger rows, each with
+  one action (Continue in progress, Listen otherwise).
 - Selection and Ask page backgrounds match the Reader page.
 - Transcript shares the Player's background and type; every line is the same
   size and weight; the only difference is the inline mark highlight.
-- Player is the audiobook shell plus waveform, chapter selector, speed, play,
-  and Save passage as a bookmark icon.
+- Player playback (12) is the audiobook shell plus waveform, chapter selector,
+  speed, play, and Save passage as a bookmark icon.
 - Fonts are self-hosted woff2 with `@font-face`; no Google Fonts `<link>`.
 
 ## Tools, export, and references
