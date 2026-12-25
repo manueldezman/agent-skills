@@ -257,6 +257,25 @@ def export_pdf(frame_ids, dest):
     return {"pages": pages, "bytes": len(data)}
 
 
+def merge_pdfs(paths, dest):
+    """Merge the per-theme PDFs into the combined PDF.
+
+    Doop's export_frame accepts at most 40 frame_ids per PDF call, so a
+    25+25-screen combined export is assembled locally from the two theme PDFs.
+    """
+    try:
+        from pypdf import PdfWriter
+    except ImportError:
+        sys.path.insert(0, "/tmp/opencode/pylibs")
+        from pypdf import PdfWriter
+    writer = PdfWriter()
+    for path in paths:
+        writer.append(path)
+    with open(dest, "wb") as fh:
+        writer.write(fh)
+    return {"pages": len(writer.pages), "bytes": os.path.getsize(dest)}
+
+
 def tokens_css(light, dark):
     out = ["/* Dialogos UI tokens — light is :root, dark is [data-theme=\"dark\"] */", ":root {"]
     out += [f"  --{k}: {v};" for k, v in light.items()]
@@ -314,6 +333,13 @@ def readme_text(order, themes, canvas_id):
         "  only difference is an inline highlight on the current line.",
         "- Fonts are self-hosted woff2: Inter (UI, lyrics) and Newsreader (book page).",
         "- Button labels are sentence case; one action size everywhere.",
+        "- Narration is local only: there is no server address or server mode. Settings (08)",
+        "  keeps a Narration group with Narration speed, Voice sample, and Model.",
+        "- The Model sheet (17–20) opens from the Model row in Settings. 17 (Not downloaded)",
+        "  is the first-time setup: one sentence, Download / Not now.",
+        "- Voice sample (21–24) covers empty, recording, review, and replace.",
+        "- Preparation errors (25–26) keep the 07 layout with the failed stage and one fix action.",
+        "- Error styling uses the `--danger` and `--danger-soft` tokens.",
         "",
     ]
     return "\n".join(lines)
@@ -430,7 +456,13 @@ def build(args):
     pdf_meta = {}
     for filename, kind in PDFS:
         dest = os.path.join(out, filename)
-        meta = export_pdf(id_sets[kind], dest)
+        if kind == "both":
+            meta = merge_pdfs(
+                [os.path.join(out, "dialogos-light-mode.pdf"), os.path.join(out, "dialogos-dark-mode.pdf")],
+                dest,
+            )
+        else:
+            meta = export_pdf(id_sets[kind], dest)
         if meta.get("pages") not in (None, expected_pages[kind]):
             raise RuntimeError(f"{filename}: got {meta.get('pages')} pages, expected {expected_pages[kind]}")
         pdf_meta[filename] = meta
@@ -493,7 +525,7 @@ def main():
     ap.add_argument("--canvas", default="Tui4bwIhIG")
     ap.add_argument("--repo", default="/root/projects/dialogos")
     ap.add_argument("--out", default=None, help="export dir (default: <repo>/design/export)")
-    ap.add_argument("--expect-screens", type=int, default=15)
+    ap.add_argument("--expect-screens", type=int, default=25)
     ap.add_argument("--no-clean", action="store_true", help="do not delete existing PNGs first")
     ap.add_argument("--no-handoff", action="store_true", help="do not sync handoff tokens/refs")
     ap.add_argument("--verify", action="store_true", help="accepted for convenience; verification always runs")

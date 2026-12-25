@@ -100,3 +100,45 @@ side effect. When the user says a change was not asked for, revert it exactly.
   from the live canvas.
 - `export_frame` PDF pages are 390×844 frame-sized (293.04×633.12 pt), vector and
   text-selectable; combined PDF is all 15 light then all 15 dark.
+
+## Local narration (25-screen round)
+
+- **No server at all.** The user rejected Server mode, server address, and the
+  "Laptop TTS server" section. Settings keeps its existing Narration group:
+  Narration speed (`How fast the cloned voice reads`, `1.0×`), Voice sample
+  (`Default voice`), Model (`Not downloaded`). Do not call it a new narration
+  section. Preparation (07) shows the Local narration status row with mic icon,
+  `On this phone · My voice`, `Ready`.
+- **Model states live in a small bottom sheet over dimmed Settings** (`.ql-sheet`,
+  `.ql-dim`), opened from the Model row. 17 is both `Not downloaded` and the
+  first-time setup: title `Download the model`, one sentence `The narration
+  model downloads once to this phone.`, meta `Not downloaded · 184 MB`,
+  Download / Not now. 18 adds 4 px accent progress bar with `42%` and
+  `78 of 184 MB`; 19 shows ledger row `Narration model / On this phone / 184 MB`
+  and danger `Remove`; 20 uses `--danger` box `The download stopped at 38%.` +
+  Retry. Size/percent values are placeholders.
+- **Voice sample 21–24**: empty (`Default voice`, 0:00, Record + Import WAV),
+  recording (`0:07`, danger dot + uppercase Recording, Stop + disabled Import
+  WAV at 0.4), review (58 px `.ql-bigplay` + duration, small `Record again` text
+  action, Save sample + Import WAV), replace (current `My voice 0:12` row,
+  new take 0:09, Replace sample + Import WAV).
+- **Remove sample is an icon-only button.** It started as text, then icon +
+  label, and the user rejected both: it is now a 36 px danger-colored trash
+  icon button next to the play button in the current-sample row, with
+  `aria-label="Remove sample"` and no visible label. Match the app's stroke
+  icon style (1.8 stroke, 17 px).
+- **Preparation errors 25–26** reuse the 07 layout: header `Preparing`, title
+  `Deep Work`, Overall 0%, 4 px empty bar, `0 of 218 paragraphs voiced` /
+  `Stopped`, stages 01 Text extraction Done ✓ · 02 Audio generation Failed
+  (danger row + danger dot) · 03 Word timestamps Waiting; danger box
+  `.pe-err`; bottom main button `Open Settings` / `Open Voice sample`.
+- New tokens `--danger` (`#A33B2B` light / `#FF7A6B` dark) and `--danger-soft`
+  (`rgba(163,59,43,.12)` / `rgba(255,122,107,.14)`) must be in every frame's
+  `:root`; otherwise export token extraction from frame 01 drops them.
+- **Doop `export_frame` PDF cap**: `frame_ids` accepts at most 40 items, so the
+  50-page combined PDF cannot be exported in one call. Export the two 25-page
+  theme PDFs and merge them with `pypdf` (`export_canvas.py` does this).
+- **Canvas layout**: keep Light and Dark as disjoint blocks. Light rows run
+  y = 0 … 8550; Dark rows shifted to y = 10050 … 18600 (950 px row spacing,
+  450 px columns). Dark 06/25 were aligned back to x = 0 after a stray-offset
+  check.

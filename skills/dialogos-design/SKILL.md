@@ -60,6 +60,17 @@ and default design habits.
 - Player playback (12) is the audiobook shell plus waveform, chapter selector,
   speed, play, and Save passage as a bookmark icon.
 - Fonts are self-hosted woff2 with `@font-face`; no Google Fonts `<link>`.
+- Narration is local only: no Server mode, no server address, and no "Laptop TTS
+  server" section. Settings keeps its existing Narration group: Narration speed,
+  Voice sample, Model. Do not call it a new narration section.
+- Model status (17–20) is a small bottom sheet over dimmed Settings. 17 (Not
+  downloaded) is also the first-time setup: one sentence, Download / Not now.
+- Voice sample (21–24): empty, recording, review, replace. Destructive actions
+  are icon-only buttons with `aria-label` (e.g. trash for Remove sample), never
+  visible text labels.
+- Preparation errors (25–26) reuse the 07 layout with the failed stage, a
+  `--danger` message box, and one bottom action. Danger uses `--danger` /
+  `--danger-soft`.
 
 ## Tools, export, and references
 
@@ -81,4 +92,6 @@ and default design habits.
   ```
 
 - Export is gated on approval: rebuild only when the user asks, then do one
-  clean rebuild and push to `manueldezman/Dialogos` (`design/`).
+  clean rebuild and push to `manueldezman/Dialogos` (`design/`). Current
+  inventory: 25 screens per theme (01–09, 11–26), 50 product frames; the
+  script's default `--expect-screens` is 25.
