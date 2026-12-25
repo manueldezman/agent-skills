@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """Export the Dialogos Doop canvas into the GitHub export package.
 
-Reads the live canvas over the Doop MCP endpoint, saves 2x PNGs and vector PDFs
-through export_frame, extracts the light/dark :root tokens from the frame HTML,
+Reads the live canvas over the Doop MCP endpoint, saves 2x PNGs through
+export_frame, extracts the light/dark :root tokens from the frame HTML,
 writes README.md, tokens.css, tokens.json and the zip, and refreshes the handoff
-tokens and 02-reader refs.
+tokens and reference folders.
+
+PNG only: do not generate PDFs (the user did not ask for them).
 
 Default target layout (under --repo/design):
   export/README.md
   export/light/NN-slug.png      (780x1688)
   export/dark/NN-slug.png       (780x1688)
-  export/dialogos-light-mode.pdf
-  export/dialogos-dark-mode.pdf
-  export/dialogos-light-and-dark.pdf
   export/tokens.css
   export/tokens.json
   export/dialogos-ui-export.zip
@@ -24,7 +23,6 @@ Run from anywhere:
   python3 export_canvas.py --repo /root/projects/dialogos --verify
 """
 import argparse
-import base64
 import json
 import os
 import re
@@ -42,10 +40,10 @@ INTEGRATION_ID = os.environ.get("DOOP_INTEGRATION_ID", "mcp_d4eb98069ea52ea5")
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
 SCREEN_RE = re.compile(r"^(Light|Dark) mode · (\d+) (.+)$")
-PDFS = [
-    ("dialogos-light-mode.pdf", "light"),
-    ("dialogos-dark-mode.pdf", "dark"),
-    ("dialogos-light-and-dark.pdf", "both"),
+STALE_PDFS = [
+    "dialogos-light-mode.pdf",
+    "dialogos-dark-mode.pdf",
+    "dialogos-light-and-dark.pdf",
 ]
 
 
@@ -229,53 +227,6 @@ def _fetch_to(url, dest):
         fh.write(data)
 
 
-def export_pdf(frame_ids, dest):
-    content = doop(
-        "export_frame",
-        {"frame_id": frame_ids[0], "format": "pdf", "frame_ids": frame_ids[1:]},
-    )
-    blob = None
-    pages = None
-    for c in content:
-        if c.get("type") == "resource":
-            inner = c.get("resource") or {}
-            if inner.get("blob"):
-                blob = inner["blob"]
-        elif c.get("type") == "text":
-            try:
-                j = json.loads(c["text"])
-                pages = j.get("pages", pages)
-            except Exception:
-                pass
-    if not blob:
-        raise RuntimeError(f"export_frame pdf returned no resource blob for {dest}")
-    data = base64.b64decode(blob)
-    if not data.startswith(b"%PDF"):
-        raise RuntimeError(f"{dest}: not a PDF")
-    with open(dest, "wb") as fh:
-        fh.write(data)
-    return {"pages": pages, "bytes": len(data)}
-
-
-def merge_pdfs(paths, dest):
-    """Merge the per-theme PDFs into the combined PDF.
-
-    Doop's export_frame accepts at most 40 frame_ids per PDF call, so a
-    25+25-screen combined export is assembled locally from the two theme PDFs.
-    """
-    try:
-        from pypdf import PdfWriter
-    except ImportError:
-        sys.path.insert(0, "/tmp/opencode/pylibs")
-        from pypdf import PdfWriter
-    writer = PdfWriter()
-    for path in paths:
-        writer.append(path)
-    with open(dest, "wb") as fh:
-        writer.write(fh)
-    return {"pages": len(writer.pages), "bytes": os.path.getsize(dest)}
-
-
 def tokens_css(light, dark):
     out = ["/* Dialogos UI tokens — light is :root, dark is [data-theme=\"dark\"] */", ":root {"]
     out += [f"  --{k}: {v};" for k, v in light.items()]
@@ -295,9 +246,6 @@ def readme_text(order, themes, canvas_id):
         "typography, same components; only the palette changes.",
         "",
         f"- {len(order)} screens per theme, 390×844, exported at 2× (780×1688)",
-        f"- `dialogos-light-mode.pdf` — {len(order)} pages",
-        f"- `dialogos-dark-mode.pdf` — {len(order)} pages",
-        f"- `dialogos-light-and-dark.pdf` — {len(order) * 2} pages, light then dark",
         "- `tokens.css` / `tokens.json` — the two palettes",
         "- `dialogos-ui-export.zip` — this folder without the zip",
         "",
@@ -407,6 +355,10 @@ def build(args):
             for f in os.listdir(d):
                 if f.endswith(".png"):
                     os.remove(os.path.join(d, f))
+        for filename in STALE_PDFS:
+            path = os.path.join(out, filename)
+            if os.path.exists(path):
+                os.remove(path)
     else:
         for theme in ("light", "dark"):
             os.makedirs(os.path.join(out, theme), exist_ok=True)
@@ -445,29 +397,6 @@ def build(args):
             meta = export_png(item["id"], dest)
             print(f"  {theme:5s} {item['slug']}: {meta['width']}x{meta['height']} {meta['bytes']} bytes")
 
-    # PDFs.
-    id_sets = {
-        "light": [themes["light"][n]["id"] for n in order],
-        "dark": [themes["dark"][n]["id"] for n in order],
-        "both": [themes["light"][n]["id"] for n in order]
-        + [themes["dark"][n]["id"] for n in order],
-    }
-    expected_pages = {"light": len(order), "dark": len(order), "both": len(order) * 2}
-    pdf_meta = {}
-    for filename, kind in PDFS:
-        dest = os.path.join(out, filename)
-        if kind == "both":
-            meta = merge_pdfs(
-                [os.path.join(out, "dialogos-light-mode.pdf"), os.path.join(out, "dialogos-dark-mode.pdf")],
-                dest,
-            )
-        else:
-            meta = export_pdf(id_sets[kind], dest)
-        if meta.get("pages") not in (None, expected_pages[kind]):
-            raise RuntimeError(f"{filename}: got {meta.get('pages')} pages, expected {expected_pages[kind]}")
-        pdf_meta[filename] = meta
-        print(f"  pdf {filename}: {meta.get('pages')} pages, {meta['bytes']} bytes")
-
     # Tokens.
     with open(os.path.join(out, "tokens.json"), "w") as fh:
         json.dump({"light": light_tokens, "dark": dark_tokens}, fh, indent=2)
@@ -484,15 +413,13 @@ def build(args):
         os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("README.md", readme)
-        for filename, _ in PDFS:
-            z.write(os.path.join(out, filename), filename)
         for name in ("tokens.css", "tokens.json"):
             z.write(os.path.join(out, name), name)
         for theme in ("light", "dark"):
             for n in order:
                 rel = f"{theme}/{themes[theme][n]['slug']}.png"
                 z.write(os.path.join(out, rel), rel)
-    print(f"  zip: {os.path.getsize(zip_path)} bytes ({len(order) * 2 + 6} entries)")
+    print(f"  zip: {os.path.getsize(zip_path)} bytes ({len(order) * 2 + 3} entries)")
 
     if not args.no_handoff:
         sync_handoff(repo, themes, light_tokens, dark_tokens, order)
@@ -511,13 +438,13 @@ def build(args):
                 failures.append(f"empty {theme}/{f}")
             elif png_size(p) != (780, 1688):
                 failures.append(f"{theme}/{f}: {png_size(p)}")
-    for filename, kind in PDFS:
-        if not os.path.exists(os.path.join(out, filename)):
-            failures.append(f"missing {filename}")
+    for filename in STALE_PDFS:
+        if os.path.exists(os.path.join(out, filename)):
+            failures.append(f"unexpected PDF in export: {filename}")
     if failures:
         print("FAILED:", "; ".join(failures), file=sys.stderr)
         raise SystemExit(1)
-    print(f"OK: {len(order)} light + {len(order)} dark PNGs (780x1688), 3 PDFs, tokens, README, zip")
+    print(f"OK: {len(order)} light + {len(order)} dark PNGs (780x1688), tokens, README, zip")
 
 
 def main():

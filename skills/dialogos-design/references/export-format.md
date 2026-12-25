@@ -11,17 +11,15 @@ design/
     README.md                  screen table + frame links + notes
     light/NN-slug.png          25 PNGs, 780×1688 (2× of 390×844)
     dark/NN-slug.png           25 PNGs, 780×1688
-    dialogos-light-mode.pdf    25 pages, vector, text selectable
-    dialogos-dark-mode.pdf     25 pages
-    dialogos-light-and-dark.pdf 50 pages (all light then all dark)
     tokens.css                 :root light + [data-theme="dark"] dark
     tokens.json                {"light": {...}, "dark": {...}} without `--`
-    dialogos-ui-export.zip     README + PDFs + tokens + 50 PNGs (56 entries)
+    dialogos-ui-export.zip     README + tokens + 50 PNGs (53 entries)
   handoff/                     agent-facing design contract (samples only)
     README.md, manifest.json, tokens.json
     components/VoiceOrb.md
-    features/02-reader.md
-    refs/02-reader/{screen.html,light.png,dark.png}
+    features/{02-reader,local-narration}.md
+    refs/{02-reader,17-model-not-downloaded,24-voice-sample-replace}/
+      {screen.html,light.png,dark.png}
 ```
 
 ## Screen order and slugs
@@ -67,26 +65,21 @@ What it does:
 
 1. `get_canvas` → finds all `^(Light|Dark) mode · (\d+) (.+)$` frames, asserts
    the two themes have identical screen numbers/slugs.
-2. Deletes old PNGs in `export/light/` and `export/dark/` (clean rebuild, no stale
-   files such as `06-player.png` or zero-byte PNGs).
+2. Deletes old PNGs in `export/light/` and `export/dark/` and any stale
+   `dialogos-*.pdf` (clean rebuild, no stale files such as `06-player.png` or
+   zero-byte PNGs).
 3. `export_frame({frame_id, format:"png", scale:2})` → downloads image URLs,
    checks each PNG signature and size is `780×1688`.
-4. `export_frame({frame_id: first, format:"pdf", frame_ids: rest})` → saves the
-   embedded base64 `resource.blob` for the light and dark PDFs; checks metadata
-   page counts (25 / 25 / 50). Doop caps `frame_ids` at 40 items, so the
-   combined 50-page `dialogos-light-and-dark.pdf` is merged locally from those
-   two PDFs with `pypdf` (imported from `/tmp/opencode/pylibs` if not on
-   `sys.path`).
-5. Reads the live frame HTML with `get_frame`: first `:root{…}` of a light frame
+4. Reads the live frame HTML with `get_frame`: first `:root{…}` of a light frame
    → light tokens; last `:root{…}` of a dark frame → dark tokens. Writes
    `tokens.css`, `tokens.json` and the handoff `tokens.json`.
-6. Writes `export/README.md` with the screen/frame-link table and notes.
-7. Rebuilds `dialogos-ui-export.zip`.
-8. Refreshes every existing `handoff/refs/<slug>/` folder (currently
-   `02-reader`): copies `light.png`/`dark.png` from the fresh export and rewrites
-   `screen.html` from the live frame HTML (which includes the injected
-   `@font-face` rules).
-9. Verifies: 25 PNGs per theme, none empty, all `780×1688`; 3 PDFs exist.
+5. Writes `export/README.md` with the screen/frame-link table and notes.
+6. Rebuilds `dialogos-ui-export.zip` (README + tokens + PNGs only).
+7. Refreshes every existing `handoff/refs/<slug>/` folder (currently
+   `02-reader`, `17-model-not-downloaded`, `24-voice-sample-replace`): copies
+   `light.png`/`dark.png` from the fresh export and rewrites `screen.html` from
+   the live frame HTML (which includes the injected `@font-face` rules).
+8. Verifies: 25 PNGs per theme, none empty, all `780×1688`; no PDFs present.
 
 ## Token palette (current)
 
@@ -147,25 +140,20 @@ for theme in ("light", "dark"):
 print("PNGs OK")
 EOF
 
-# PDF pages + zip entries (pypdf if installed at /tmp/opencode/pylibs)
-PYTHONPATH=/tmp/opencode/pylibs python3 - <<'EOF'
-import pypdf, zipfile
+# zip entries and no PDFs (stdlib)
+python3 - <<'EOF'
+import os, zipfile
 base = "/root/projects/dialogos/design/export"
-for f, n in [("dialogos-light-mode.pdf", 25), ("dialogos-dark-mode.pdf", 25), ("dialogos-light-and-dark.pdf", 50)]:
-    reader = pypdf.PdfReader(f"{base}/{f}")
-    assert len(reader.pages) == n, (f, len(reader.pages))
-    assert reader.pages[0].extract_text().strip(), f
+assert not [f for f in os.listdir(base) if f.lower().endswith(".pdf")], "PDFs present"
 z = zipfile.ZipFile(f"{base}/dialogos-ui-export.zip")
-assert len(z.namelist()) == 56, len(z.namelist())
-print("PDFs + zip OK")
+assert len(z.namelist()) == 53, len(z.namelist())
+print("zip OK, no PDFs")
 EOF
 ```
 
-Also confirm the PDFs render the self-hosted fonts and selectable text (the
-export is vector, pages are 390×844 pt equivalents; no rasterization). Check a
-couple of fresh PNGs visually (e.g. `02-reader`, `12-player`, `16-transcript`,
-`17-model-not-downloaded`, `24-voice-sample-replace`) and that fonts in the
-export are Inter/Newsreader, not fallback.
+Check a couple of fresh PNGs visually (e.g. `02-reader`, `12-player`,
+`16-transcript`, `17-model-not-downloaded`, `24-voice-sample-replace`) and that
+fonts in the export are Inter/Newsreader, not fallback.
 
 Note: token extraction reads the first `:root` of the first light frame and the
 last `:root` of the first dark frame. `--danger` / `--danger-soft` must be
@@ -192,3 +180,6 @@ under `skills/dialogos-design/`; commit and push its references/scripts there.
 Do not export or publish while fixes are still unapproved. Once the user asks to
 export, do one complete clean rebuild (never leave half-refreshed folders,
 zero-byte PNGs, or mixed-era screens), verify, then commit and push.
+
+**PNG only.** Do not generate PDFs; the user never asked for them. The export is
+PNGs + `tokens.css`/`tokens.json` + README + zip.

@@ -85,7 +85,8 @@ and default design habits.
 - `references/learnings.md` — self-hosted font setup, Doop font-library
   constraints, typography/surface details, removed copy lines.
 - `scripts/export_canvas.py` — rebuilds the clean export from the live canvas
-  (2× PNGs, 3 PDFs, tokens, README, zip, handoff tokens/refs) and verifies it:
+  (2× PNGs, tokens, README, zip, handoff tokens/refs) and verifies it. PNG only:
+  never generate PDFs (the user did not ask for them):
 
   ```bash
   python3 skills/dialogos-design/scripts/export_canvas.py

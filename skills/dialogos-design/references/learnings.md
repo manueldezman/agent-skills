@@ -94,12 +94,13 @@ side effect. When the user says a change was not asked for, revert it exactly.
 - Old partial export problems (fixed by the full rebuild): zero-byte
   `dark/09-import.png`, dark `16-transcript.png` missing, stale `06-player.png`,
   `12-audiobook.png` old name, PDFs built before latest edits. Always clean the
-  light/dark folders and rebuild all three PDFs and zip together.
+  light/dark folders and rebuild PNGs, tokens, README and zip together.
 - The previous handoff `refs/02-reader` images and `handoff/tokens.json`
   (`page: #F2EDFA`) were stale; `scripts/export_canvas.py` now refreshes them
   from the live canvas.
-- `export_frame` PDF pages are 390×844 frame-sized (293.04×633.12 pt), vector and
-  text-selectable; combined PDF is all 15 light then all 15 dark.
+- **PNG only.** The user never asked for PDFs and told us to stop generating
+  them. The export package is PNGs + `tokens.css`/`tokens.json` + README + zip;
+  `export_canvas.py` deletes any stale `dialogos-*.pdf` and never creates one.
 
 ## Local narration (25-screen round)
 
@@ -135,9 +136,8 @@ side effect. When the user says a change was not asked for, revert it exactly.
 - New tokens `--danger` (`#A33B2B` light / `#FF7A6B` dark) and `--danger-soft`
   (`rgba(163,59,43,.12)` / `rgba(255,122,107,.14)`) must be in every frame's
   `:root`; otherwise export token extraction from frame 01 drops them.
-- **Doop `export_frame` PDF cap**: `frame_ids` accepts at most 40 items, so the
-  50-page combined PDF cannot be exported in one call. Export the two 25-page
-  theme PDFs and merge them with `pypdf` (`export_canvas.py` does this).
+- **No PDFs.** A 25+25 PDF export was added briefly and removed: the user did
+  not ask for PDFs. Keep the export PNG-only.
 - **Canvas layout**: keep Light and Dark as disjoint blocks. Light rows run
   y = 0 … 8550; Dark rows shifted to y = 10050 … 18600 (950 px row spacing,
   450 px columns). Dark 06/25 were aligned back to x = 0 after a stray-offset

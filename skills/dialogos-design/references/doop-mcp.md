@@ -29,7 +29,7 @@ Other topics: `images`, `components`, `prototypes`, `redesigns`,
 | `delete_frame({frame_id})` | Remove a frame. Delete only what the user asked to remove. |
 | `inspect_frame({frame_id, selectors?})` | Returns `problemCount` and `problems` (overlap/text/overflow findings with rects). `selectors` lists up to 20 selectors with rects. **Every finished frame must report `problemCount: 0`.** |
 | `get_frame_screenshot({frame_id})` | Returns a rendered screenshot of the frame for visual verification after edits. |
-| `export_frame({frame_id, format, scale?, frame_ids?})` | PNG/JPG returns URLs via text JSON (`image_url`, `download_url`, `width`, `height`); `png` scale 2 gives 780×1688. PDF returns an embedded `resource` with base64 `blob` plus text JSON metadata (`file_name`, `bytes`, `pages`); `frame_ids` is capped at 40 items, so the 50-frame combined PDF is assembled locally from the two per-theme PDFs (see `export-format.md`). |
+| `export_frame({frame_id, format, scale?, frame_ids?})` | PNG/JPG returns URLs via text JSON (`image_url`, `download_url`, `width`, `height`); `png` scale 2 gives 780×1688. We export PNGs only — do not generate PDFs (`frame_ids` for PDF export is capped at 40 items anyway). |
 | `export_layer({frame_id, element_id|selector, format, scale})` | Crop a single element as PNG/JPG. |
 | `upload_font({canvas_id, local_file?, source_url?, file_name?})` | `local_file: true` returns a one-time `upload_url` and curl command; POST the `.woff2`/font file with `curl -sS -T <path> "<upload_url>"`. The response names the library family. One face per file; max 10 MB. |
 | `get_tokens({canvas_id, format?})` | Canvas design tokens (note: this canvas's token table is legacy; the real screen tokens are in the frame HTML `:root` blocks). |
